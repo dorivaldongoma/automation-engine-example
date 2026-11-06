@@ -1,0 +1,55 @@
+# Testes automatizados com o @dorivaldongoma/automation-engine (gerado pelo automation-init).
+# Merge requests: análise de impacto e suite @ci. Agendado ou manual: todos os projectos, publicação
+# no AIO (com AIO_TESTS_AUTH_TOKEN) e aviso no Teams (com TEAMS_WEBHOOK_URL).
+# O job "matrices" gera o pipeline filho (um job por entrada, com a imagem do Playwright da versão
+# instalada) e o "tests" executa-o. Variáveis do projecto (Settings > CI/CD > Variables):
+# AUTOMATION_ENGINE_TOKEN (masked; read:packages do GitHub Packages) e, opcionais, AIO_TESTS_AUTH_TOKEN,
+# TEAMS_WEBHOOK_URL e uma AUTOMATION_ENV_<CHAVE> por chave do .env (com âmbito de environment para
+# valores diferentes por ambiente).
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+
+variables:
+  AUTOMATION_ENV_PORTAL_URL: 'https://demo.playwright.dev/todomvc'
+  AUTOMATION_ENV_LOJA_URL: 'https://practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_API_HOST: 'https://api.practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_CUSTOMER_USER: 'customer@practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_CUSTOMER_PASSWORD: 'welcome01'
+  AUTOMATION_ENV_LOJA_ADMIN_USER: 'admin@practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_ADMIN_PASSWORD: 'welcome01'
+
+stages: [matrices, tests]
+
+matrices:
+  stage: matrices
+  image: node:24
+  variables:
+    GIT_DEPTH: '0'
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  script:
+    - npm ci --no-audit --no-fund
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch --no-tags origin "+refs/heads/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}:refs/remotes/origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
+        AUTOMATION_CI_OUTPUTS=impact.env npx automation-impact-analysis
+        npx automation-ci matrices --mode pr --runner optional --kinds web,api --exclude-environments PRD --impact-file impact.env --format gitlab
+      else
+        npx automation-ci matrices --mode nightly --runner optional --kinds web,api --format gitlab --publish
+      fi
+  artifacts:
+    paths: [automation-pipeline.yml]
+    expire_in: 7 days
+
+tests:
+  stage: tests
+  needs: [matrices]
+  trigger:
+    include:
+      - artifact: automation-pipeline.yml
+        job: matrices
+    strategy: depend

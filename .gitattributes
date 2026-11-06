@@ -1,0 +1,2 @@
+# Fim de linha LF em todos os sistemas: o Prettier e os pipelines de CI (Jenkinsfile, YAML) esperam-no.
+* text=auto eol=lf

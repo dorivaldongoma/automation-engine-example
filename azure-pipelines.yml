@@ -1,0 +1,131 @@
+# Testes automatizados com o @dorivaldongoma/automation-engine (gerado pelo automation-init).
+# Pull requests: análise de impacto e suite @ci. Agendado ou manual: todos os projectos, publicação
+# no AIO (com AIO_TESTS_AUTH_TOKEN) e aviso no Teams (com TEAMS_WEBHOOK_URL).
+# Variáveis do pipeline: AUTOMATION_ENGINE_TOKEN (secreta; read:packages do GitHub Packages) e,
+# opcionais, AIO_TESTS_AUTH_TOKEN e TEAMS_WEBHOOK_URL (secretas) e uma AUTOMATION_ENV_<CHAVE> por
+# chave do .env. As secretas só chegam aos passos que as mapeiam em env.
+# Agentes: AUTOMATION_POOL (por omissão, Azure Pipelines com ubuntu-latest; num agente próprio,
+# o nome do pool, ex.: Default).
+
+trigger: none
+
+pr:
+  branches:
+    include: ['main']
+
+schedules:
+  - cron: '0 4 * * *'
+    displayName: Execução nocturna
+    branches:
+      include: ['main']
+    always: true
+
+parameters:
+  - name: pool
+    displayName: Pool dos agentes
+    type: string
+    default: 'Azure Pipelines'
+
+variables:
+  AUTOMATION_ENV_PORTAL_URL: 'https://demo.playwright.dev/todomvc'
+  AUTOMATION_ENV_LOJA_URL: 'https://practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_API_HOST: 'https://api.practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_CUSTOMER_USER: 'customer@practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_CUSTOMER_PASSWORD: 'welcome01'
+  AUTOMATION_ENV_LOJA_ADMIN_USER: 'admin@practicesoftwaretesting.com'
+  AUTOMATION_ENV_LOJA_ADMIN_PASSWORD: 'welcome01'
+
+pool:
+  name: ${{ parameters.pool }}
+  ${{ if eq(parameters.pool, 'Azure Pipelines') }}:
+    vmImage: ubuntu-latest
+
+jobs:
+  - job: matrices
+    displayName: Matrizes de execução
+    steps:
+      - checkout: self
+        fetchDepth: 0
+        clean: true
+      - task: UseNode@1
+        inputs:
+          version: '24.x'
+      - script: npm ci --no-audit --no-fund
+        displayName: Dependências
+        env:
+          AUTOMATION_ENGINE_TOKEN: $(AUTOMATION_ENGINE_TOKEN)
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - script: |
+          if [ "$BUILD_REASON" = "PullRequest" ]; then
+            target="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
+            git fetch --no-tags origin "+refs/heads/${target}:refs/remotes/origin/${target}"
+            AUTOMATION_CI_OUTPUTS=impact.env npx automation-impact-analysis
+            npx automation-ci matrices --mode pr --runner optional --kinds web,api --exclude-environments PRD --impact-file impact.env --format azure
+          else
+            npx automation-ci matrices --mode nightly --runner optional --kinds web,api --format azure
+          fi
+        name: m
+        displayName: Matrizes
+
+  - job: tests
+    displayName: Testes
+    dependsOn: matrices
+    condition: eq(dependencies.matrices.outputs['m.hasWork'], 'true')
+    timeoutInMinutes: 60
+    strategy:
+      matrix: $[ dependencies.matrices.outputs['m.matrix'] ]
+    steps:
+      - checkout: self
+        clean: true
+      - task: UseNode@1
+        inputs:
+          version: '24.x'
+      - script: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        displayName: Dependências e Chromium
+        env:
+          AUTOMATION_ENGINE_TOKEN: $(AUTOMATION_ENGINE_TOKEN)
+      - script: npx automation-ci env && npx automation-ci run
+        displayName: $(JOB_NAME)
+      - task: PublishPipelineArtifact@1
+        displayName: Relatórios
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: ci-reports/$(REPORT_ARTIFACT)_$(Build.BuildId)
+          artifact: $(REPORT_ARTIFACT)_$(Build.BuildId)
+      - task: PublishPipelineArtifact@1
+        displayName: Relatório HTML
+        condition: failed()
+        inputs:
+          targetPath: ci-reports-html/$(HTML_ARTIFACT)_$(Build.BuildId)
+          artifact: $(HTML_ARTIFACT)_$(Build.BuildId)
+
+  - job: publish
+    displayName: Publicação no AIO e aviso no Teams
+    dependsOn: [matrices, tests]
+    condition: and(always(), ne(variables['Build.Reason'], 'PullRequest'), eq(dependencies.matrices.outputs['m.hasWork'], 'true'))
+    steps:
+      - checkout: self
+        clean: true
+      - task: UseNode@1
+        inputs:
+          version: '24.x'
+      - script: npm ci --no-audit --no-fund
+        displayName: Dependências
+        env:
+          AUTOMATION_ENGINE_TOKEN: $(AUTOMATION_ENGINE_TOKEN)
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          buildType: current
+          itemPattern: 'report_*/**'
+          targetPath: ci-reports
+      - script: npx automation-ci publish
+        displayName: Publicação
+        env:
+          AIO_TESTS_AUTH_TOKEN: $(AIO_TESTS_AUTH_TOKEN)
+          TEAMS_WEBHOOK_URL: $(TEAMS_WEBHOOK_URL)
+      - task: PublishPipelineArtifact@1
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: teams-summary.md
+          artifact: teams-summary

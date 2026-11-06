@@ -1,0 +1,14 @@
+node_modules/
+.environments/
+.auth/
+reports/
+ci-reports/
+ci-reports-html/
+ci-outputs.env
+ci-summary.md
+impact.env
+automation-pipeline.yml
+automation-matrix.tsv
+teams-payload.json
+teams-summary.md
+nightly-summary.json
