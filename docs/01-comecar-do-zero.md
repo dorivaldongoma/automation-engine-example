@@ -7,13 +7,13 @@ Para um projecto sem testes, o caminho mais curto é o `automation-init`. Cria o
 - Node 24.11 ou superior.
 - Token do GitHub com `read:packages` e acesso ao pacote, na variável `AUTOMATION_ENGINE_TOKEN`.
 
-Em Windows, para a variável ficar permanente:
+O passo 2 instala o motor antes de existir o `npm run automation install`, por isso precisa da variável. Em Windows, para ficar permanente:
 
 ```powershell
 [Environment]::SetEnvironmentVariable('AUTOMATION_ENGINE_TOKEN', '<token>', 'User')
 ```
 
-Depois, fechar e reabrir o terminal.
+Depois, fechar e reabrir o terminal. No repositório gerado, o `npm run automation install` trata do token: usa o da variável, pede-o se faltar ou se o GitHub o recusar, valida-o e grava-o conforme o sistema (ver [`tools/setup/README.md`](../tools/setup/README.md)).
 
 ## 2. Gerar o repositório
 
@@ -42,7 +42,7 @@ npm run check
 npm run test -- --project=ACME_PORTAL_WEB_QLD --viewport=desktop
 ```
 
-O `npm run automation install` valida o Node e o token, instala as dependências e os browsers e cria `.environments/` com as chaves em falta. Um ficheiro que já existe nunca é alterado.
+O `npm run automation install` valida o Node e o token (`npm run automation token` renova só o token), instala as dependências e os browsers e cria `.environments/` com as chaves em falta. Um ficheiro que já existe nunca é alterado.
 
 ## 4. Criar a primeira camada
 

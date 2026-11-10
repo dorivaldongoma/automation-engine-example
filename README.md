@@ -15,16 +15,13 @@ Corre contra sites públicos de demonstração, por isso não precisa de nenhuma
 Requisitos: Node 24.11 ou superior e um token do GitHub com `read:packages` e acesso ao pacote.
 
 ```bash
-# 1. Token nas variáveis de ambiente (depois, fechar e reabrir o terminal)
-export AUTOMATION_ENGINE_TOKEN=<token>
-
-# 2. Dependências, browsers e ficheiros de ambiente
+# 1. Token, dependências, browsers e ficheiros de ambiente (pede o token se faltar e grava-o)
 npm run automation install
 
-# 3. Valores públicos dos sites de demonstração
+# 2. Valores públicos dos sites de demonstração
 cp .environments.example/.env.acme.qld .environments/.env.acme.qld
 
-# 4. Execução
+# 3. Execução
 npm run test -- --project=ACME_PORTAL_WEB_QLD --viewport=desktop
 npm run test -- --project=ACME_LOJA_WEB_QLD --viewport=desktop
 npm run test -- --project=ACME_LOJA_API_QLD
