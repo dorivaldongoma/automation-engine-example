@@ -11,7 +11,7 @@
     "automation": "node tools/setup/automation.js"
   },
   "dependencies": {
-    "@dorivaldongoma/automation-engine": "11.5.0"
+    "@dorivaldongoma/automation-engine": "11.9.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
