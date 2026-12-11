@@ -25,10 +25,31 @@ export const definedClients: DefinedClients = [
         ],
         environments: ['QLD'],
       },
+      {
+        // API pública: auth NONE, sem estratégia de autenticação.
+        name: 'CATALOGO',
+        channels: [{ name: 'API', auth: 'NONE' }],
+        environments: ['QLD'],
+      },
     ],
   },
   {
-    // Swag Labs (https://www.saucedemo.com): sessão em cookie opaco, sem JWT, por isso auth NONE.
+    // OrangeHRM: sessão em cookie opaco, sem JWT, reutilizada pelo motor e confirmada no servidor.
+    name: 'ORANGEHRM',
+    projects: [
+      {
+        name: 'HRM',
+        channels: [
+          { name: 'WEB', auth: 'STORAGE_STATE' },
+          { name: 'API', auth: 'TOKEN_INJECTION' },
+        ],
+        environments: ['QLD'],
+      },
+    ],
+  },
+  {
+    // Swag Labs (https://www.saucedemo.com): os testes exercitam o próprio login, por isso o canal não tem
+    // sessão gerida pelo motor (auth NONE) e a compra entra pelo login no beforeEach.
     name: 'SAUCELABS',
     projects: [
       {
