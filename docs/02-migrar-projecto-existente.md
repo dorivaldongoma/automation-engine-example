@@ -115,7 +115,7 @@ import { test, expect } from '@playwright/test';
 import { test, expect } from '../../core/fixtures';
 ```
 
-Acrescente a etiqueta do viewport aos testes Web, por exemplo `{ tag: ['@desktop'] }`, e `@ci` aos poucos testes que devem correr em todos os PRs.
+Acrescente a etiqueta do viewport aos testes Web, por exemplo `{ tag: ['@desktop'] }`. **Sem ela o teste deixa de correr**: o orquestrador só executa os testes com a etiqueta do viewport pedido. Acrescente `@ci` aos poucos testes que devem correr num PR quando a análise de impacto não encontra testes afectados (desde a 11.9.0, a suite `@ci` não corre se houver testes afectados).
 
 ## Passo 6. Passar o login para as fixtures
 
@@ -139,7 +139,7 @@ Três cuidados:
 
 O `STORAGE_STATE` só aceita a sessão guardada se ela tiver pelo menos um JWT dentro da validade. O motor procura-o no cabeçalho `Authorization`, em `accessToken`, no `localStorage` e nos cookies. A fixture `sessionTokens` muda onde o procurar, mas o valor continua a ter de ser um JWT.
 
-Numa aplicação com sessão só por cookie opaco, a autenticação falha com `Sessão UI inválida gerada pelo processo de autenticação`. Até o motor suportar este caso, use `auth: 'NONE'` nesse canal e faça o login numa fixture do projecto. Perde-se a reutilização da sessão.
+Numa aplicação com sessão só por cookie opaco, a autenticação falha com `Sessão UI inválida gerada pelo processo de autenticação`. Até o motor suportar este caso, use `auth: 'NONE'` nesse canal e faça o login numa fixture do projecto ou num passo do teste. Perde-se a reutilização da sessão. O projecto [`SWAGLABS`](../src/saucelabs/swaglabs) faz exactamente isto.
 
 ### Mobile
 
@@ -161,7 +161,7 @@ npm run test -- --project=ACME_PORTAL_WEB_QLD --viewport=desktop
 
 Compare com o inventário do passo 1:
 
-- O número de testes bate certo? `npx playwright test --list` mostra o total.
+- O número de testes bate certo? Conte com o orquestrador, `npm run test -- --project=<nome> --viewport=desktop --list`, e repita para cada viewport. O `npx playwright test --list` conta também os testes que o orquestrador exclui (sem etiqueta de viewport, ou sem `@prd` em produção).
 - Os que falham são falhas novas ou já falhavam na suite antiga?
 - A duração é comparável?
 

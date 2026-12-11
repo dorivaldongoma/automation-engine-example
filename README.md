@@ -4,11 +4,12 @@ Repositório de exemplo que consome o motor `@dorivaldongoma/automation-engine`.
 
 Corre contra sites públicos de demonstração, por isso não precisa de nenhuma credencial real além do token do motor.
 
-| Projecto | Canal | Autenticação      | Perfis              | Site                                                             |
-| -------- | ----- | ----------------- | ------------------- | ---------------------------------------------------------------- |
-| `PORTAL` | Web   | `NONE`            | não tem             | [TodoMVC](https://demo.playwright.dev/todomvc)                   |
-| `LOJA`   | Web   | `STORAGE_STATE`   | `CUSTOMER`, `ADMIN` | [Practice Software Testing](https://practicesoftwaretesting.com) |
-| `LOJA`   | API   | `TOKEN_INJECTION` | `CUSTOMER`, `ADMIN` | [API do mesmo site](https://api.practicesoftwaretesting.com)     |
+| Projecto                         | Canal | Autenticação           | Perfis                   | Site                                                             |
+| -------------------------------- | ----- | ---------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `PORTAL`                         | Web   | `NONE`                 | não tem                  | [TodoMVC](https://demo.playwright.dev/todomvc)                   |
+| `LOJA`                           | Web   | `STORAGE_STATE`        | `CUSTOMER`, `ADMIN`      | [Practice Software Testing](https://practicesoftwaretesting.com) |
+| `LOJA`                           | API   | `TOKEN_INJECTION`      | `CUSTOMER`, `ADMIN`      | [API do mesmo site](https://api.practicesoftwaretesting.com)     |
+| `SWAGLABS` (cliente `SAUCELABS`) | Web   | `NONE`, login no teste | `STANDARD`, `LOCKED_OUT` | [Swag Labs](https://www.saucedemo.com)                           |
 
 ## Início rápido
 
@@ -18,13 +19,16 @@ Requisitos: Node 24.11 ou superior e um token do GitHub com `read:packages` e ac
 # 1. Token, dependências, browsers e ficheiros de ambiente (pede o token se faltar e grava-o)
 npm run automation install
 
-# 2. Valores públicos dos sites de demonstração
+# 2. Valores públicos dos sites de demonstração (um ficheiro por cliente e ambiente)
 cp .environments.example/.env.acme.qld .environments/.env.acme.qld
+cp .environments.example/.env.saucelabs.qld .environments/.env.saucelabs.qld
 
 # 3. Execução
 npm run test -- --project=ACME_PORTAL_WEB_QLD --viewport=desktop
 npm run test -- --project=ACME_LOJA_WEB_QLD --viewport=desktop
 npm run test -- --project=ACME_LOJA_API_QLD
+npm run test -- --project=SAUCELABS_SWAGLABS_WEB_QLD --viewport=desktop
+npm run test -- --project=SAUCELABS_SWAGLABS_WEB_QLD --viewport=phone
 ```
 
 Sem o token, o `npm install` devolve 401. É o comportamento esperado: o pacote é privado.
@@ -44,6 +48,13 @@ src/
       tests/
         web/
         api/
+  saucelabs/                outro cliente
+    swaglabs/
+      core/
+        pages/
+        data-set.ts         dados dos testes, incluindo os datasets
+        fixtures.ts         credenciais por perfil e páginas
+      tests/web/
 playwright.config.ts        clientes, projectos, canais e ambientes
 .environments/              valores de cada cliente e ambiente, fora do Git
 .environments.example/      modelo com os valores públicos
@@ -58,7 +69,33 @@ As dependências têm um só sentido: `tests` → `core` → motor. Os specs só
 
 ## O que cada combinação gera
 
-Cada cliente × projecto × canal × ambiente dá um projecto do Playwright chamado `CLIENTE_PROJECTO_CANAL_AMBIENTE`. Este repositório gera `ACME_PORTAL_WEB_QLD`, `ACME_LOJA_WEB_QLD` e `ACME_LOJA_API_QLD`, com a configuração em [`playwright.config.ts`](playwright.config.ts).
+Cada cliente × projecto × canal × ambiente dá um projecto do Playwright chamado `CLIENTE_PROJECTO_CANAL_AMBIENTE`. Este repositório gera `ACME_PORTAL_WEB_QLD`, `ACME_LOJA_WEB_QLD`, `ACME_LOJA_API_QLD` e `SAUCELABS_SWAGLABS_WEB_QLD`, com a configuração em [`playwright.config.ts`](playwright.config.ts).
+
+## Que exemplo ver para cada coisa
+
+| Quero ver                                                          | Onde                                                                                                                         |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| O mínimo: um spec com as fixtures do motor, sem page objects       | [`src/acme/portal`](src/acme/portal)                                                                                         |
+| Login por interface com a sessão guardada e reutilizada (JWT)      | [`src/acme/loja/core/fixtures.ts`](src/acme/loja/core/fixtures.ts) (`authenticateUiStrategy`)                                |
+| API com token nos cabeçalhos                                       | [`src/acme/loja/core/fixtures.ts`](src/acme/loja/core/fixtures.ts) (`authenticateApiStrategy`)                               |
+| Perfis (`test.use({ profile })`)                                   | [`src/acme/loja/tests/web/account.spec.ts`](src/acme/loja/tests/web/account.spec.ts)                                         |
+| Aplicação com sessão sem JWT: `auth: 'NONE'` e login no teste      | [`src/saucelabs/swaglabs`](src/saucelabs/swaglabs)                                                                           |
+| Page objects com locators por papel, placeholder e `data-test`     | [`src/saucelabs/swaglabs/core/pages`](src/saucelabs/swaglabs/core/pages)                                                     |
+| Dados fora dos specs e testes por dataset (anotação `testDataset`) | [`data-set.ts`](src/saucelabs/swaglabs/core/data-set.ts) e [`login.spec.ts`](src/saucelabs/swaglabs/tests/web/login.spec.ts) |
+| Passos Dado/Quando/Então e pré-condição em `beforeEach`            | [`checkout.spec.ts`](src/saucelabs/swaglabs/tests/web/checkout.spec.ts)                                                      |
+| Um teste em mais de um viewport (`@desktop`, `@phone`)             | [`login.spec.ts`](src/saucelabs/swaglabs/tests/web/login.spec.ts)                                                            |
+
+## Regras de selecção
+
+O orquestrador (`npm run test`) não é um atalho para `npx playwright test`: aplica regras que o Playwright sozinho não aplica.
+
+- **Um projecto por execução.** `--project` é obrigatório.
+- **O viewport filtra.** No canal Web, sem `--viewport` corre `desktop`, e só correm os testes com a etiqueta do viewport (`@desktop`, `@tablet`, `@phone`). Um teste Web sem etiqueta nunca corre.
+- **Produção só com `@prd`.** Num ambiente chamado `PRD`, só correm os testes com `@prd`, também localmente.
+- **O ambiente é validado antes de arrancar.** Falta de ficheiro `.env`, de `<PROJECTO>_URL` (Web) ou `<PROJECTO>_API_HOST` (API), ou ambiente inacessível param a execução com a lista do que falta.
+- **Para contar os testes, use o orquestrador:** `npm run test -- --project=<nome> --viewport=desktop --list`. O `npx playwright test --list` conta também os que o orquestrador depois exclui.
+
+O `npx playwright test` directo salta estas regras. Use-o só para depurar.
 
 ## Comandos
 
@@ -85,6 +122,7 @@ O manual completo do motor está no README do pacote, em `node_modules/@dorivald
 ## Limites
 
 - O motor assenta em Playwright e, no mobile, em Appium. Não executa Cypress nem Selenium.
-- `STORAGE_STATE` exige uma sessão com JWT. Ver [Migrar um projecto existente](docs/02-migrar-projecto-existente.md#sessões-sem-jwt).
+- `STORAGE_STATE` exige uma sessão com JWT. Ver [Migrar um projecto existente](docs/02-migrar-projecto-existente.md#sessões-sem-jwt) e o projecto `SWAGLABS`, que contorna o limite.
+- O canal API exige sempre a `authenticateApiStrategy` e uma sessão com JWT, mesmo com `auth: 'NONE'`. Uma API sem autenticação ou com chave de API ainda não tem suporte directo.
 - Os sites de demonstração são de terceiros: uma falha pode vir deles, não do motor.
 - O canal Mobile não está exercitado neste exemplo, porque exige Appium, dispositivo e aplicação.

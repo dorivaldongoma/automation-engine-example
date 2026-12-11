@@ -15,7 +15,7 @@ cliente → projecto → canal → ambiente → perfil → autenticação
 | [Perfil](#perfil)             | `.env` e `test.use`                 | Outro utilizador, com sessão própria     |
 | [Autenticação](#autenticação) | `auth` do canal e fixtures          | Outra forma de entrar                    |
 
-Depois de cada alteração, confirme com `npx playwright test --list`.
+Depois de cada alteração, confirme com `npm run test -- --project=<nome> --list` (com `--viewport` nos projectos Web).
 
 ## Cliente
 
@@ -89,11 +89,11 @@ Por omissão, as sessões guardadas limpam-se em cada execução local e mantêm
 
 A estratégia escolhe-se por canal:
 
-| `auth`            | Para quê                                   | Fixture a implementar     |
-| ----------------- | ------------------------------------------ | ------------------------- |
-| `NONE`            | Sem login                                  | Nenhuma                   |
-| `STORAGE_STATE`   | Login por interface, com a sessão guardada | `authenticateUiStrategy`  |
-| `TOKEN_INJECTION` | Token enviado nos cabeçalhos dos pedidos   | `authenticateApiStrategy` |
+| `auth`            | Para quê                                   | Fixture a implementar                                             |
+| ----------------- | ------------------------------------------ | ----------------------------------------------------------------- |
+| `NONE`            | Sem sessão gerida pelo motor               | Nenhuma (o login, se houver, faz-se no teste, como no `SWAGLABS`) |
+| `STORAGE_STATE`   | Login por interface, com a sessão guardada | `authenticateUiStrategy`                                          |
+| `TOKEN_INJECTION` | Token enviado nos cabeçalhos dos pedidos   | `authenticateApiStrategy`                                         |
 
 As duas estratégias estão em [`src/acme/loja/core/fixtures.ts`](../src/acme/loja/core/fixtures.ts). Um teste que precise de entrar sem sessão usa a etiqueta `@noAuth`.
 
@@ -101,9 +101,11 @@ Se o login mudar, muda neste ficheiro. Os testes não mudam.
 
 Aplicações com sessão sem JWT têm uma limitação: ver [Sessões sem JWT](02-migrar-projecto-existente.md#sessões-sem-jwt).
 
+No canal API, a `authenticateApiStrategy` é obrigatória e a sessão que ela devolve tem de ter um JWT, mesmo com `auth: 'NONE'`.
+
 ## Viewports
 
-Os viewports `desktop`, `tablet` e `phone` definem-se em `webViewportProfiles`. Cada spec Web declara os seus com etiquetas, por exemplo `{ tag: ['@desktop', '@tablet'] }`, e a execução escolhe com `--viewport`.
+Os viewports `desktop`, `tablet` e `phone` definem-se em `webViewportProfiles`. Cada spec Web declara os seus com etiquetas, por exemplo `{ tag: ['@desktop', '@tablet'] }`, e a execução escolhe com `--viewport` (sem ele, `desktop`). Um spec sem etiqueta de viewport não corre em nenhum.
 
 ## Runners
 
