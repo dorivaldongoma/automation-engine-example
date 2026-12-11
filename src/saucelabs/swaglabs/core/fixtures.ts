@@ -12,9 +12,9 @@ type CredentialsFor = (param: {
 }) => Credentials;
 
 /**
- * O Swag Labs guarda a sessão num cookie opaco (session-username), sem JWT. O STORAGE_STATE do motor
- * só reutiliza sessões com JWT, por isso o canal é `auth: 'NONE'` e cada teste entra pelo ecrã de
- * login, que o motor já abriu (baseURL = SWAGLABS_URL).
+ * Padrão «login no teste»: o canal é `auth: 'NONE'` e cada teste entra pelo ecrã de login, que o motor
+ * já abriu (baseURL = SWAGLABS_URL). Serve quando o próprio login é o objecto do teste. Para reutilizar a
+ * sessão entre testes, mesmo em cookie opaco, ver o projecto HRM (src/orangehrm/hrm).
  */
 export const test = base.extend<{
   credentials: CredentialsFor;

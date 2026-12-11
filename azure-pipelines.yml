@@ -39,6 +39,11 @@ variables:
   AUTOMATION_ENV_SWAGLABS_STANDARD_PASSWORD: 'secret_sauce'
   AUTOMATION_ENV_SWAGLABS_LOCKED_OUT_USER: 'locked_out_user'
   AUTOMATION_ENV_SWAGLABS_LOCKED_OUT_PASSWORD: 'secret_sauce'
+  AUTOMATION_ENV_CATALOGO_API_HOST: 'https://api.practicesoftwaretesting.com'
+  AUTOMATION_ENV_HRM_URL: 'https://opensource-demo.orangehrmlive.com'
+  AUTOMATION_ENV_HRM_API_HOST: 'https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/'
+  AUTOMATION_ENV_HRM_ADMIN_USER: 'Admin'
+  AUTOMATION_ENV_HRM_ADMIN_PASSWORD: 'admin123'
 
 pool:
   name: ${{ parameters.pool }}
