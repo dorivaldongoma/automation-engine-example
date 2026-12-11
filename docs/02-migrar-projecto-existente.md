@@ -137,9 +137,11 @@ Três cuidados:
 
 ### Sessões sem JWT
 
-O `STORAGE_STATE` só aceita a sessão guardada se ela tiver pelo menos um JWT dentro da validade. O motor procura-o no cabeçalho `Authorization`, em `accessToken`, no `localStorage` e nos cookies. A fixture `sessionTokens` muda onde o procurar, mas o valor continua a ter de ser um JWT.
+Com JWT, a sessão guardada vale enquanto os tokens estiverem dentro do `exp`. O motor procura-os no cabeçalho `Authorization`, em `accessToken`, no `localStorage` e nos cookies; a fixture `sessionTokens` muda onde os procurar (e, com ela, a sessão tem de ter JWT).
 
-Numa aplicação com sessão só por cookie opaco, a autenticação falha com `Sessão UI inválida gerada pelo processo de autenticação`. Até o motor suportar este caso, use `auth: 'NONE'` nesse canal e faça o login numa fixture do projecto ou num passo do teste. Perde-se a reutilização da sessão. O projecto [`SWAGLABS`](../src/saucelabs/swaglabs) faz exactamente isto.
+Sem JWT (cookie opaco, chave de API, token opaco), a sessão vale enquanto nenhum cookie com data de fim expirar e o ficheiro tiver menos de `sessionMaxAge` (15 minutos por omissão; uma cache de API pode trazer o seu `expiresAt`). Para o motor confirmar no servidor que a sessão continua activa antes de a reutilizar, e refazer o login se não estiver, declare `uiSessionCheck` e `apiSessionCheck`, como em [`src/orangehrm/hrm/core/fixtures.ts`](../src/orangehrm/hrm/core/fixtures.ts).
+
+Até à versão 11.9.0 do motor, uma sessão só por cookie opaco falhava com `Sessão UI inválida gerada pelo processo de autenticação`. Se ainda está nessa versão, suba para a 11.10.0, ou use `auth: 'NONE'` e faça o login no teste, como o projecto [`SWAGLABS`](../src/saucelabs/swaglabs).
 
 ### Mobile
 

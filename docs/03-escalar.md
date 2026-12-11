@@ -89,11 +89,11 @@ Por omissão, as sessões guardadas limpam-se em cada execução local e mantêm
 
 A estratégia escolhe-se por canal:
 
-| `auth`            | Para quê                                   | Fixture a implementar                                             |
-| ----------------- | ------------------------------------------ | ----------------------------------------------------------------- |
-| `NONE`            | Sem sessão gerida pelo motor               | Nenhuma (o login, se houver, faz-se no teste, como no `SWAGLABS`) |
-| `STORAGE_STATE`   | Login por interface, com a sessão guardada | `authenticateUiStrategy`                                          |
-| `TOKEN_INJECTION` | Token enviado nos cabeçalhos dos pedidos   | `authenticateApiStrategy`                                         |
+| `auth`            | Para quê                                   | Fixture a implementar                                                                             |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `NONE`            | Sem sessão gerida pelo motor (Web ou API)  | Nenhuma (o login, se houver, faz-se no teste, como no `SWAGLABS`; API pública como no `CATALOGO`) |
+| `STORAGE_STATE`   | Login por interface, com a sessão guardada | `authenticateUiStrategy`                                                                          |
+| `TOKEN_INJECTION` | Token enviado nos cabeçalhos dos pedidos   | `authenticateApiStrategy`                                                                         |
 
 As duas estratégias estão em [`src/acme/loja/core/fixtures.ts`](../src/acme/loja/core/fixtures.ts). Um teste que precise de entrar sem sessão usa a etiqueta `@noAuth`.
 
@@ -101,7 +101,7 @@ Se o login mudar, muda neste ficheiro. Os testes não mudam.
 
 Aplicações com sessão sem JWT têm uma limitação: ver [Sessões sem JWT](02-migrar-projecto-existente.md#sessões-sem-jwt).
 
-No canal API, a `authenticateApiStrategy` é obrigatória e a sessão que ela devolve tem de ter um JWT, mesmo com `auth: 'NONE'`.
+Sessões sem JWT (cookie opaco, chave de API) também se reutilizam: ver [Sessões sem JWT](02-migrar-projecto-existente.md#sessões-sem-jwt) e o projecto `HRM`. Num canal API com `auth: 'NONE'` não há estratégia: o `apiContext` vem só com a `baseURL`. Um teste com `@noAuth` corre sem sessão, na Web e na API.
 
 ## Viewports
 
