@@ -27,6 +27,17 @@ export const definedClients: DefinedClients = [
       },
     ],
   },
+  {
+    // Swag Labs (https://www.saucedemo.com): sessão em cookie opaco, sem JWT, por isso auth NONE.
+    name: 'SAUCELABS',
+    projects: [
+      {
+        name: 'SWAGLABS',
+        channels: [{ name: 'WEB', auth: 'NONE' }],
+        environments: ['QLD'],
+      },
+    ],
+  },
 ];
 
 export default createAutomationConfig(definedClients, {

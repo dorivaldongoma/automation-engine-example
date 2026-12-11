@@ -22,6 +22,11 @@ variables:
   AUTOMATION_ENV_LOJA_CUSTOMER_PASSWORD: 'welcome01'
   AUTOMATION_ENV_LOJA_ADMIN_USER: 'admin@practicesoftwaretesting.com'
   AUTOMATION_ENV_LOJA_ADMIN_PASSWORD: 'welcome01'
+  AUTOMATION_ENV_SWAGLABS_URL: 'https://www.saucedemo.com'
+  AUTOMATION_ENV_SWAGLABS_STANDARD_USER: 'standard_user'
+  AUTOMATION_ENV_SWAGLABS_STANDARD_PASSWORD: 'secret_sauce'
+  AUTOMATION_ENV_SWAGLABS_LOCKED_OUT_USER: 'locked_out_user'
+  AUTOMATION_ENV_SWAGLABS_LOCKED_OUT_PASSWORD: 'secret_sauce'
 
 stages: [matrices, tests]
 
