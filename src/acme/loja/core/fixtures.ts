@@ -41,6 +41,11 @@ export const test = base.extend<{ accountPage: AccountPage; storeApi: StoreApi }
       const response = await authContext.post(`${host}/users/login`, {
         data: { email: user, password },
       });
+      if (!response.ok()) {
+        throw new Error(
+          `O login por API foi recusado (${response.status()}): ${await response.text()}`,
+        );
+      }
       const { access_token: accessToken } = await response.json();
       return { authorizationHeaders: { Authorization: `Bearer ${accessToken}` } };
     });
