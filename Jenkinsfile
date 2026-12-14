@@ -19,7 +19,7 @@ pipeline {
     AUTOMATION_ENV_PORTAL_URL = 'https://demo.playwright.dev/todomvc'
     AUTOMATION_ENV_LOJA_URL = 'https://practicesoftwaretesting.com'
     AUTOMATION_ENV_LOJA_API_HOST = 'https://api.practicesoftwaretesting.com'
-    AUTOMATION_ENV_LOJA_CUSTOMER_USER = 'customer@practicesoftwaretesting.com'
+    AUTOMATION_ENV_LOJA_CUSTOMER_USER = 'customer2@practicesoftwaretesting.com'
     AUTOMATION_ENV_LOJA_CUSTOMER_PASSWORD = 'welcome01'
     AUTOMATION_ENV_LOJA_ADMIN_USER = 'admin@practicesoftwaretesting.com'
     AUTOMATION_ENV_LOJA_ADMIN_PASSWORD = 'welcome01'

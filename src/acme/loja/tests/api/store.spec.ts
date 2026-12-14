@@ -5,7 +5,7 @@ test.describe('API com o perfil CUSTOMER', () => {
 
   test('reconhece o utilizador pelo token injectado', { tag: ['@ci'] }, async ({ storeApi }) => {
     await test.step('Então a API devolve o utilizador do perfil', async () => {
-      await storeApi.expectCurrentUser({ email: 'customer@practicesoftwaretesting.com' });
+      await storeApi.expectCurrentUser({ email: 'customer2@practicesoftwaretesting.com' });
     });
   });
 
