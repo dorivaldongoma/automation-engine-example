@@ -24,9 +24,9 @@ function credentials(param: { testInfo: TestInfo; profile: string }) {
 }
 
 /**
- * O OrangeHRM guarda a sessão num cookie opaco (orangehrm), sem JWT e sem data de fim. O motor
- * reutiliza-a durante o sessionMaxAge (15 minutos por omissão) e, antes de cada reutilização,
- * confirma com as verificações abaixo que o servidor ainda a aceita; se não aceitar, refaz o login.
+ * O OrangeHRM guarda a sessão num cookie opaco (orangehrm), sem JWT e sem data de fim. Sem JWT, o motor
+ * só a reutiliza com as verificações abaixo: confirma no servidor que ainda a aceita antes de a
+ * reaproveitar e depois de cada teste falhado; se não aceitar, refaz o login.
  */
 export const test = base.extend<{ loginPage: LoginPage; pimPage: PimPage; hrmApi: HrmApi }>({
   // Um só perfil neste projecto: fica por omissão, sem test.use em cada spec.

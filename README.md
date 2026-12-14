@@ -145,6 +145,6 @@ O manual completo do motor está no README do pacote, em `node_modules/@dorivald
 ## Limites
 
 - O motor assenta em Playwright e, no mobile, em Appium. Não executa Cypress nem Selenium.
-- Uma sessão sem JWT reutiliza-se no máximo durante o `sessionMaxAge` (15 minutos por omissão). Sem `uiSessionCheck` ou `apiSessionCheck`, o motor não sabe se o servidor a terminou antes disso. Ver [Sessões sem JWT](docs/02-migrar-projecto-existente.md#sessões-sem-jwt).
+- Uma sessão sem JWT só se reutiliza com `uiSessionCheck` (Web) ou com `apiSessionCheck` ou `expiresAt` (API): sem JWT, só o servidor sabe se a sessão continua activa. Ver [Sessões sem JWT](docs/02-migrar-projecto-existente.md#sessões-sem-jwt).
 - Os sites de demonstração são de terceiros: uma falha pode vir deles, não do motor.
 - O canal Mobile não está exercitado neste exemplo, porque exige Appium, dispositivo e aplicação.

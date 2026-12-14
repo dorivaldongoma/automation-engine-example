@@ -64,6 +64,9 @@ export const definedClients: DefinedClients = [
 export default createAutomationConfig(definedClients, {
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : 1,
+  // Os sites de demonstração são de terceiros e lentos em certas horas (5 a 20 s por página no
+  // OrangeHRM). O login e a verificação da sessão contam para o tempo do primeiro teste.
+  timeout: 60_000,
   use: {
     trace: isCI ? 'on-first-retry' : 'on',
     screenshot: isCI ? 'only-on-failure' : 'on',
